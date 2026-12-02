@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block Sky</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Block Sky">
+<style>
+/* Written for very old iPad Safari: flexbox only, no grid, no CSS variables. */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a1230; }
+body {
+  font-family: "Arial Rounded MT Bold", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: bold;
+  color: #fff; -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-text-size-adjust: 100%;
+}
+.layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.sky { opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
+.sky.on { opacity: 1; }
+#stars { opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
+
+/* square sun and moon */
+#orb {
+  position: absolute; width: 13vh; height: 13vh; margin: -6.5vh 0 0 -6.5vh; border-radius: 2.2vh; opacity: 0;
+  background: #ffd43b; box-shadow: 0 0 0 1.6vh rgba(255,212,59,0.28), 0 0 0 3.4vh rgba(255,212,59,0.13);
+  -webkit-transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease; transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease;
+}
+#orb i { position: absolute; border-radius: 0.8vh; background: #c5cde0; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
+#orb i:nth-child(1) { left: 18%; top: 20%; width: 26%; height: 26%; }
+#orb i:nth-child(2) { left: 56%; top: 52%; width: 22%; height: 22%; }
+#orb i:nth-child(3) { left: 24%; top: 64%; width: 14%; height: 14%; }
+#orb.moon { background: #eef1f8; box-shadow: 0 0 0 1.6vh rgba(220,228,255,0.14); }
+#orb.moon i { opacity: 1; }
+
+/* block clouds */
+.cloud { position: absolute; width: 22vh; height: 9.5vh; left: -40%; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; -webkit-animation: drift 210s linear infinite; animation: drift 210s linear infinite; }
+.cloud i { position: absolute; background: #fff; border-radius: 1.4vh; }
+.cloud i:nth-child(1) { left: 0; bottom: 0; width: 100%; height: 52%; }
+.cloud i:nth-child(2) { left: 16%; bottom: 36%; width: 44%; height: 64%; }
+.cloud i:nth-child(3) { left: 52%; bottom: 36%; width: 30%; height: 38%; }
+#c1 { top: 35vh; }
+#c2 { top: 37vh; width: 30vh; height: 13vh; -webkit-animation-duration: 300s; animation-duration: 300s; -webkit-animation-delay: -110s; animation-delay: -110s; }
+#c3 { top: 34.5vh; width: 18vh; height: 8vh; -webkit-animation-duration: 260s; animation-duration: 260s; -webkit-animation-delay: -200s; animation-delay: -200s; }
+#c4 { top: 36vh; width: 26vh; height: 11vh; -webkit-animation-duration: 340s; animation-duration: 340s; -webkit-animation-delay: -30s; animation-delay: -30s; }
+@-webkit-keyframes drift { from { left: -40%; } to { left: 110%; } }
+@keyframes drift { from { left: -40%; } to { left: 110%; } }
+
+/* block hills */
+#land { top: auto; bottom: 0; height: 24vh; }
+#land i { position: absolute; bottom: 0; background: #3fbf4f; border-radius: 1.6vh 1.6vh 0 0; box-shadow: inset 0 1.6vh 0 #63d86c; }
+#land i:nth-child(1) { left: 0; width: 100%; height: 42%; border-radius: 0; }
+#land i:nth-child(2) { left: 4%; width: 22%; height: 78%; }
+#land i:nth-child(3) { left: 14%; width: 14%; height: 100%; }
+#land i:nth-child(4) { left: 60%; width: 30%; height: 70%; }
+#land i:nth-child(5) { left: 74%; width: 12%; height: 96%; }
+#land.snowy i { background: #dfe8f1; box-shadow: inset 0 1.6vh 0 #ffffff; }
+#shade { background: #050a1e; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; top: auto; bottom: 0; height: 24vh; }
+
+#ui { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; padding: 4vh 3.4vw 2.6vh; box-sizing: border-box; }
+.row { display: -webkit-flex; display: flex; }
+.pop { text-shadow: 0 0.7vh 0 rgba(0,0,0,0.28); }
+#top { -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: flex-start; align-items: flex-start; }
+#time { font-size: 23vh; line-height: 0.92; letter-spacing: -0.01em; white-space: nowrap; }
+#ampm { font-size: 5.4vh; margin-left: 1vw; }
+#date { font-size: 4.2vh; margin-top: 1.6vh; text-shadow: 0 0.4vh 0 rgba(0,0,0,0.3), 0 0 1.4vh rgba(0,0,0,0.35); }
+#wx { text-align: right; }
+#place { font-size: 2.7vh; letter-spacing: 0.18em; text-transform: uppercase; text-shadow: 0 0.3vh 0 rgba(0,0,0,0.25); }
+#nowrow { -webkit-justify-content: flex-end; justify-content: flex-end; -webkit-align-items: center; align-items: center; }
+#nowicon { width: 15vh; height: 15vh; margin-right: 1.2vw; }
+#temp { font-size: 18vh; line-height: 1.05; }
+#cond { font-size: 4.2vh; text-shadow: 0 0.4vh 0 rgba(0,0,0,0.3), 0 0 1.4vh rgba(0,0,0,0.35); }
+#hilo { font-size: 2.8vh; margin-top: 0.6vh; text-shadow: 0 0.3vh 0 rgba(0,0,0,0.3), 0 0 1.2vh rgba(0,0,0,0.4); }
+
+#mid { -webkit-flex: 1; flex: 1; -webkit-align-items: center; align-items: center; min-height: 0; }
+.panel { background: rgba(16,22,44,0.62); border: 0.5vh solid rgba(255,255,255,0.9); border-radius: 2.6vh; box-shadow: 0 1vh 0 rgba(0,0,0,0.28); box-sizing: border-box; }
+#leave { -webkit-flex: 0 0 55%; flex: 0 0 55%; padding: 2vh 2.2vw 2.4vh; -webkit-transition: background 1.5s ease; transition: background 1.5s ease; }
+#leave.amber { background: #f59f00; }
+#leave.red { background: #e8312a; -webkit-animation: pulse 1.2s ease-in-out infinite; animation: pulse 1.2s ease-in-out infinite; }
+@-webkit-keyframes pulse { 0%,100% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.015); } }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+.tag { font-size: 2.5vh; letter-spacing: 0.16em; text-transform: uppercase; }
+#lbigrow { -webkit-align-items: baseline; align-items: baseline; white-space: nowrap; }
+#lbig { font-size: 14vh; line-height: 1.08; }
+#lunit { font-size: 5.4vh; margin-left: 1vw; }
+#lsub { font-size: 3vh; }
+#ltraffic { font-size: 2.3vh; opacity: 0.85; margin-top: 0.6vh; font-weight: normal; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+#lbar { height: 3vh; border-radius: 1.2vh; background: rgba(0,0,0,0.38); border: 0.4vh solid #fff; margin-top: 1.4vh; overflow: hidden; }
+#lfill { height: 100%; width: 100%; background: #37d657; box-shadow: inset 0 1vh 0 rgba(255,255,255,0.35); -webkit-transition: width 1s linear, background 1.5s ease; transition: width 1s linear, background 1.5s ease; }
+#leave.amber #lfill { background: #fff3bf; }
+#leave.red #lfill { background: #ffe3e3; }
+
+#advice { -webkit-flex: 1; flex: 1; margin-left: 2.4vw; padding: 2vh 1.8vw 2.2vh; }
+#advtext { font-size: 3.3vh; line-height: 1.2; margin-top: 0.8vh; min-height: 8vh; }
+#gear { margin-top: 1.2vh; }
+.slot { width: 11.5vh; margin-right: 1.2vw; text-align: center; }
+.slot .box { width: 11.5vh; height: 11.5vh; border-radius: 1.6vh; background: rgba(255,255,255,0.16); border: 0.4vh solid rgba(255,255,255,0.75); box-sizing: border-box; padding: 1.2vh; }
+.slot .nm { font-size: 1.9vh; margin-top: 0.6vh; letter-spacing: 0.04em; text-transform: uppercase; }
+
+#hours { margin-top: 1vh; }
+.hr { -webkit-flex: 1; flex: 1; text-align: center; margin: 0 0.5vw; padding: 1vh 0 0.8vh; background: rgba(16,22,44,0.66); border: 0.4vh solid rgba(255,255,255,0.85); border-radius: 1.8vh; box-shadow: 0 0.7vh 0 rgba(0,0,0,0.28); }
+.hr:first-child { margin-left: 0; } .hr:last-child { margin-right: 0; }
+.hr .t { font-size: 2.3vh; letter-spacing: 0.04em; }
+.hr .i { width: 6.6vh; height: 6.6vh; margin: 0.3vh auto 0; }
+.hr .d { font-size: 3.6vh; line-height: 1.1; }
+.hr .p { font-size: 2.1vh; height: 2.6vh; color: #8fd3ff; }
+svg { display: block; width: 100%; height: 100%; }
+
+#stale { position: absolute; left: 3.4vw; top: 0.8vh; font-size: 1.8vh; opacity: 0.75; font-weight: normal; }
+#cog { position: absolute; right: 0; top: 0; width: 8vh; height: 4vh; }
+
+#dim { background: #000; opacity: 0; pointer-events: none; -webkit-transition: opacity 3s ease; transition: opacity 3s ease; }
+#dim.on { opacity: 1; pointer-events: auto; }
+#dimbox { position: absolute; left: 30%; top: 34%; color: #4d4d4d; -webkit-transition: left 20s ease, top 20s ease; transition: left 20s ease, top 20s ease; }
+#dimtime { font-size: 22vh; line-height: 1; white-space: nowrap; }
+#dimsub { font-size: 4vh; margin-top: 1vh; }
+
+#settings { display: none; background: rgba(8,14,32,0.97); overflow-y: scroll; -webkit-overflow-scrolling: touch; -webkit-user-select: text; user-select: text; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: normal; }
+#settings.on { display: block; }
+#form { max-width: 640px; margin: 0 auto; padding: 28px 24px 60px; }
+#form h1 { font-size: 30px; font-weight: 300; margin: 0 0 6px; }
+#form p { font-size: 15px; line-height: 1.45; opacity: 0.75; margin: 0 0 18px; }
+#form label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; margin: 16px 0 6px; }
+#form input { display: block; width: 100%; box-sizing: border-box; font-size: 18px; padding: 11px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); color: #fff; -webkit-appearance: none; font-family: inherit; }
+.pair { display: -webkit-flex; display: flex; }
+.pair > div { -webkit-flex: 1; flex: 1; margin-right: 14px; }
+.pair > div:last-child { margin-right: 0; }
+#form button { font-size: 18px; font-family: inherit; padding: 12px 26px; border-radius: 10px; border: 0; margin: 26px 12px 0 0; background: #fff; color: #10203f; font-weight: 600; -webkit-appearance: none; }
+#form button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+#smsg { font-size: 15px; margin-top: 16px; min-height: 20px; color: #ffd27a; }
+</style>
+</head>
+<body>
+<div id="skyA" class="layer sky"></div>
+<div id="skyB" class="layer sky"></div>
+<canvas id="stars" class="layer"></canvas>
+<div id="orb"><i></i><i></i><i></i></div>
+<div id="c1" class="cloud"><i></i><i></i><i></i></div>
+<div id="c2" class="cloud"><i></i><i></i><i></i></div>
+<div id="c3" class="cloud"><i></i><i></i><i></i></div>
+<div id="c4" class="cloud"><i></i><i></i><i></i></div>
+<div id="land" class="layer"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="shade" class="layer"></div>
+<canvas id="fx" class="layer"></canvas>
+
+<div id="ui" class="layer">
+  <div id="top" class="row">
+    <div>
+      <div id="time" class="pop"><span id="hm">--:--</span><span id="ampm"></span></div>
+      <div id="date"></div>
+    </div>
+    <div id="wx">
+      <div id="place"></div>
+      <div id="nowrow" class="row"><div id="nowicon"></div><div id="temp" class="pop">--&deg;</div></div>
+      <div id="cond"></div>
+      <div id="hilo"></div>
+    </div>
+  </div>
+  <div id="mid" class="row">
+    <div id="leave" class="panel">
+      <div id="llabel" class="tag">Mission: get to school</div>
+      <div id="lbigrow" class="row pop"><span id="lbig">--</span><span id="lunit"></span></div>
+      <div id="lsub"></div>
+      <div id="ltraffic"></div>
+      <div id="lbar"><div id="lfill"></div></div>
+    </div>
+    <div id="advice" class="panel">
+      <div class="tag">Gear up</div>
+      <div id="advtext"></div>
+      <div id="gear" class="row"></div>
+    </div>
+  </div>
+  <div id="hours" class="row"></div>
+  <div id="stale"></div>
+  <div id="cog"></div>
+</div>
+
+<div id="dim" class="layer"><div id="dimbox"><div id="dimtime"></div><div id="dimsub"></div></div></div>
+
+<div id="settings" class="layer">
+  <div id="form">
+    <h1>Set up this screen</h1>
+    <p>Everything here is saved only on this iPad. Addresses are sent to TomTom to work out the drive; with no key, the screen uses your usual drive time instead. To come back here later, tap the top-right corner of the screen.</p>
+    <label>Home address (or just a city, if you have no key)</label>
+    <input id="fHome" type="text" autocomplete="off" autocorrect="off">
+    <label>Destination address</label>
+    <input id="fDest" type="text" autocomplete="off" autocorrect="off">
+    <div class="pair">
+      <div><label>Destination name</label><input id="fName" type="text" autocomplete="off"></div>
+      <div><label>Arrive by (weekdays)</label><input id="fArrive" type="time"></div>
+    </div>
+    <div class="pair">
+      <div><label>Minutes to get out the door</label><input id="fPrep" type="number" pattern="[0-9]*"></div>
+      <div><label>Usual drive, minutes</label><input id="fDrive" type="number" pattern="[0-9]*"></div>
+    </div>
+    <div class="pair">
+      <div><label>Dim screen from</label><input id="fDimFrom" type="time"></div>
+      <div><label>Dim screen until</label><input id="fDimTo" type="time"></div>
+    </div>
+    <label>TomTom key for live traffic (optional)</label>
+    <input id="fKey" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="smsg"></div>
+    <button id="bSave">Save</button><button id="bCancel" class="ghost">Cancel</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MIN = 60000;
+
+  // ---------- settings ----------
+  var DEFAULTS = { home: '', dest: '', name: 'School', arrive: '08:00', prep: 10, drive: 15, dimFrom: '20:00', dimTo: '06:00', key: '', hLat: null, hLon: null, dLat: null, dLon: null, place: '' };
+  var cfg = {}, k;
+  for (k in DEFAULTS) { if (DEFAULTS.hasOwnProperty(k)) { cfg[k] = DEFAULTS[k]; } }
+  try {
+    var saved = JSON.parse(localStorage.getItem('sky.cfg') || '{}');
+    for (k in saved) { if (saved.hasOwnProperty(k)) { cfg[k] = saved[k]; } }
+  } catch (e) {}
+
+  // ?demo=calm|amber|red|now|far|night and optional &wx=<weather code>&ph=<night|dawn|day|golden|dusk> preview the screen with sample settings
+  var demo = null, demoCode = null, demoPhase = null, m;
+  m = /[?&]demo=?([a-z]*)/.exec(location.search);
+  if (m) {
+    demo = m[1] || 'amber';
+    cfg.hLat = 41.88; cfg.hLon = -87.63; cfg.place = 'Chicago'; cfg.key = ''; cfg.name = 'School'; cfg.prep = 10; cfg.drive = 15;
+    m = /[?&]wx=(\d+)/.exec(location.search); if (m) { demoCode = +m[1]; }
+    m = /[?&]ph=([a-z]+)/.exec(location.search); if (m) { demoPhase = m[1]; }
+  }
+  var demoArrive = null;
+  if (demo) {
+    var lead = { calm: 41, amber: 9, red: 3, now: -2, far: 300, night: 500 }[demo];
+    if (lead === undefined) { lead = 9; }
+    demoArrive = new Date(Date.now() + (lead + 25) * MIN + 20000);
+  }
+
+  function hm(str) { var p = String(str).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+  function fmtTime(d) { var h = d.getHours() % 12; if (h === 0) { h = 12; } return h + ':' + pad(d.getMinutes()); }
+  function ampm(d) { return d.getHours() < 12 ? 'AM' : 'PM'; }
+  function fmtFull(d) { return fmtTime(d) + ' ' + ampm(d); }
+  function parseLocal(s) { return new Date(+s.substr(0, 4), +s.substr(5, 2) - 1, +s.substr(8, 2), +s.substr(11, 2) || 0, +s.substr(14, 2) || 0); }
+
+  function getJSON(url, ok, fail) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = 20000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      var data = null;
+      if (x.status >= 200 && x.status < 300) { try { data = JSON.parse(x.responseText); } catch (e) {} }
+      if (data) { ok(data); } else if (fail) { fail(x.status); }
+    };
+    try { x.send(); } catch (e) { if (fail) { fail(0); } }
+  }
+  // iOS 9 does not trust the weather service's HTTPS certificate, so match the page's own protocol.
+  var WX = (location.protocol === 'http:' ? 'http' : 'https') + '://';
+
+  // ---------- block icons (16 x 16 grid) ----------
+  function r(x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>'; }
+  function svg(s) { return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges">' + s + '</svg>'; }
+  function cloudShape(dy, c, c2) { return r(2, 8 + dy, 12, 4, c2) + r(2, 8 + dy, 12, 3, c) + r(4, 5 + dy, 5, 3, c) + r(9, 6 + dy, 3, 2, c); }
+  function kind(code) {
+    if (code <= 1) { return 'clear'; }
+    if (code === 2) { return 'partly'; }
+    if (code === 3) { return 'cloud'; }
+    if (code === 45 || code === 48) { return 'fog'; }
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) { return 'snow'; }
+    if (code >= 95) { return 'storm'; }
+    if (code >= 51) { return 'rain'; }
+    return 'cloud';
+  }
+  function icon(code, day) {
+    var kd = kind(code), Y = '#ffd43b', Y2 = '#fab005', M = '#eef1f8', M2 = '#c5cde0', MC = '#ffe9a8', s;
+    if (kd === 'clear') {
+      s = day ? r(4, 4, 8, 8, Y) + r(4, 10, 8, 2, Y2) + r(7, 0, 2, 2, Y) + r(7, 14, 2, 2, Y) + r(0, 7, 2, 2, Y) + r(14, 7, 2, 2, Y) + r(1, 1, 2, 2, Y) + r(13, 1, 2, 2, Y) + r(1, 13, 2, 2, Y) + r(13, 13, 2, 2, Y)
+        : r(6, 2, 6, 2, MC) + r(4, 4, 4, 2, MC) + r(3, 6, 4, 4, MC) + r(4, 10, 4, 2, MC) + r(6, 12, 6, 2, MC);
+    } else if (kd === 'partly') {
+      s = (day ? r(8, 1, 6, 6, Y) : r(10, 0, 4, 2, MC) + r(8, 2, 3, 3, MC) + r(10, 5, 4, 2, MC)) + cloudShape(2, '#ffffff', '#d5deea');
+    } else if (kd === 'cloud') {
+      s = cloudShape(0, '#ffffff', '#cfd8e3');
+    } else if (kd === 'fog') {
+      s = r(2, 3, 12, 2, '#e3e8ee') + r(0, 7, 12, 2, '#cfd6de') + r(4, 11, 12, 2, '#e3e8ee');
+    } else if (kd === 'rain') {
+      s = cloudShape(-4, '#dfe6ee', '#b4bfcc') + r(4, 10, 2, 3, '#4dabf7') + r(8, 12, 2, 3, '#4dabf7') + r(11, 10, 2, 3, '#4dabf7');
+    } else if (kd === 'snow') {
+      s = cloudShape(-4, '#ffffff', '#cfd8e3') + r(4, 10, 2, 2, '#fff') + r(8, 13, 2, 2, '#fff') + r(11, 10, 2, 2, '#fff');
+    } else {
+      s = cloudShape(-4, '#aeb7c6', '#868fa0') + r(8, 9, 3, 3, Y) + r(6, 11, 3, 2, Y) + r(7, 13, 2, 3, Y);
+    }
+    return svg(s);
+  }
+  var GEAR = {
+    umbrella: ['Umbrella', r(5, 1, 6, 1, '#ff6b6b') + r(3, 2, 10, 1, '#ff6b6b') + r(1, 3, 14, 3, '#ff6b6b') + r(5, 3, 2, 3, '#ffe066') + r(9, 3, 2, 3, '#ffe066') + r(7, 6, 2, 7, '#e9ecef') + r(5, 12, 2, 2, '#e9ecef') + r(5, 14, 4, 1, '#e9ecef')],
+    coat: ['Big coat', r(4, 2, 8, 12, '#4c6ef5') + r(1, 2, 3, 9, '#3b5bdb') + r(12, 2, 3, 9, '#3b5bdb') + r(7, 2, 2, 12, '#dbe4ff') + r(5, 1, 6, 2, '#c5a880')],
+    jacket: ['Jacket', r(4, 3, 8, 10, '#20c997') + r(1, 3, 3, 8, '#12b886') + r(12, 3, 3, 8, '#12b886') + r(7, 3, 2, 10, '#e6fcf5')],
+    tee: ['T-shirt', r(4, 3, 8, 11, '#ff922b') + r(1, 3, 3, 4, '#fd7e14') + r(12, 3, 3, 4, '#fd7e14') + r(6, 3, 4, 2, '#ffe8cc')],
+    boots: ['Boots', r(3, 2, 4, 9, '#f76707') + r(3, 11, 7, 3, '#f76707') + r(3, 14, 7, 1, '#343a40') + r(9, 5, 3, 6, '#f76707') + r(9, 11, 5, 3, '#f76707') + r(9, 14, 5, 1, '#343a40')],
+    hat: ['Warm hat', r(7, 1, 2, 2, '#fff') + r(4, 3, 8, 7, '#e64980') + r(4, 6, 8, 2, '#fcc2d7') + r(3, 10, 10, 3, '#fff')],
+    shades: ['Sunglasses', r(1, 6, 6, 5, '#212529') + r(9, 6, 6, 5, '#212529') + r(7, 7, 2, 1, '#212529') + r(2, 7, 2, 1, '#868e96') + r(10, 7, 2, 1, '#868e96')],
+    water: ['Water', r(6, 1, 4, 2, '#fff') + r(5, 3, 6, 12, '#74c0fc') + r(5, 7, 6, 3, '#fff') + r(5, 13, 6, 2, '#339af0')]
+  };
+  var WORDS = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Cloudy', 45: 'Fog', 48: 'Freezing fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm' };
+
+  // ---------- block-world sky ----------
+  var SKY = {
+    clear: { night: ['#060d2b', '#12205a', '#2c3b86'], dawn: ['#3b4fb0', '#e06f9a', '#ffb866'], day: ['#1583ff', '#42a7ff', '#a5e0ff'], golden: ['#3f7fe0', '#f29a6b', '#ffd06e'], dusk: ['#27226e', '#a04fb0', '#ff8a5c'] },
+    cloud: { night: ['#0c1220', '#1c2638', '#2f3b50'], dawn: ['#474d75', '#96728f', '#d3a38f'], day: ['#5f7896', '#8ba3bc', '#c0d0de'], golden: ['#566182', '#a3828e', '#d8ad8c'], dusk: ['#2a2f52', '#6b567f', '#b38384'] },
+    rain: { night: ['#070b14', '#141d2d', '#243044'], dawn: ['#2f384f', '#5b6078', '#908896'], day: ['#3d4f66', '#5e7289', '#8a9cb0'], golden: ['#374258', '#63677b', '#948b95'], dusk: ['#1b2135', '#3d445c', '#676678'] },
+    storm: { night: ['#05070e', '#101522', '#1f2637'], dawn: ['#1d2236', '#3c405a', '#60617a'], day: ['#1f2536', '#3a435c', '#5c6680'], golden: ['#1f2436', '#40415a', '#655e77'], dusk: ['#101422', '#282c42', '#474862'] },
+    snow: { night: ['#111829', '#27334a', '#42506a'], dawn: ['#5a678a', '#a393ae', '#dcc0b8'], day: ['#7c95b3', '#a8bcd2', '#dbe6f0'], golden: ['#6b779a', '#b09bae', '#e0c6b6'], dusk: ['#2e3654', '#636286', '#a090a0'] },
+    fog: { night: ['#0e1118', '#222932', '#39424c'], dawn: ['#5a6272', '#93909a', '#c3b7b1'], day: ['#7a8794', '#a2adb7', '#cad2d8'], golden: ['#6a7080', '#9f9698', '#c9b9ac'], dusk: ['#2d3240', '#585a68', '#89858a'] }
+  };
+  var skyOn = 'A', skyKey = '';
+  var wx = null, wxAt = 0, wxFail = false;
+
+  function phase(now) {
+    if (demoPhase) { return demoPhase; }
+    if (!wx || !wx.sunrise) { var h = now.getHours(); return h < 6 || h >= 20 ? 'night' : 'day'; }
+    var t = now.getTime(), a = wx.sunrise.getTime(), s = wx.sunset.getTime();
+    if (t < a - 45 * MIN) { return 'night'; }
+    if (t < a + 35 * MIN) { return 'dawn'; }
+    if (t < s - 75 * MIN) { return 'day'; }
+    if (t < s - 15 * MIN) { return 'golden'; }
+    if (t < s + 40 * MIN) { return 'dusk'; }
+    return 'night';
+  }
+  function updateSky(now) {
+    var kd = wx ? kind(wx.code) : 'clear';
+    var fam = kd === 'partly' ? 'clear' : kd;
+    var ph = phase(now);
+    var key = fam + ph;
+    if (key !== skyKey) {
+      skyKey = key;
+      var c = SKY[fam][ph];
+      var next = skyOn === 'A' ? 'B' : 'A';
+      var el = $('sky' + next);
+      el.style.background = c[1];
+      el.style.background = '-webkit-linear-gradient(top, ' + c[0] + ' 0%, ' + c[1] + ' 50%, ' + c[2] + ' 100%)';
+      el.style.background = 'linear-gradient(to bottom, ' + c[0] + ' 0%, ' + c[1] + ' 50%, ' + c[2] + ' 100%)';
+      el.className = 'layer sky on';
+      $('sky' + skyOn).className = 'layer sky';
+      skyOn = next;
+    }
+    var night = ph === 'night';
+    var clearish = kd === 'clear' || kd === 'partly';
+    $('stars').style.opacity = night && clearish ? (kd === 'clear' ? 1 : 0.5) : 0;
+    var cl = kd === 'clear' ? (wx && wx.code === 1 ? 0.5 : 0) : kd === 'partly' ? 0.9 : 0.8;
+    if (night) { cl = cl * 0.3; } else if (fam === 'rain' || fam === 'storm') { cl = cl * 0.45; }
+    $('c1').style.opacity = cl; $('c2').style.opacity = cl; $('c3').style.opacity = cl;
+    $('c4').style.opacity = (kd === 'clear') ? 0 : cl;
+    $('land').className = 'layer' + (kd === 'snow' ? ' snowy' : '');
+    $('shade').style.opacity = night ? 0.72 : (ph === 'dusk' || ph === 'dawn') ? 0.4 : (fam === 'rain' || fam === 'storm') ? 0.35 : ph === 'golden' ? 0.15 : 0;
+
+    // square sun or moon travelling across the sky
+    var orb = $('orb'), f = 0.5;
+    if (wx && wx.sunrise && !demoPhase) {
+      var t = now.getTime(), a = wx.sunrise.getTime(), s = wx.sunset.getTime();
+      if (t >= a - 30 * MIN && t <= s + 30 * MIN) { f = (t - a) / (s - a); }
+      else { var len = 24 * 60 * MIN - (s - a); f = ((t > s ? t - s : t + 24 * 60 * MIN - s) % len) / len; }
+    }
+    f = Math.max(0, Math.min(1, f));
+    orb.className = night ? 'moon' : '';
+    orb.style.left = (52 + 5 * f) + '%';
+    orb.style.top = (19 - 7 * Math.sin(Math.PI * f)) + '%';
+    orb.style.opacity = clearish ? 1 : kd === 'cloud' ? 0.3 : 0;
+    fxMode = (kd === 'rain' || kd === 'storm') ? 'rain' : kd === 'snow' ? 'snow' : '';
+  }
+
+  // square stars (drawn once)
+  function drawStars() {
+    var c = $('stars'), w = window.innerWidth, h = window.innerHeight, g, i, seed = 7, z;
+    c.width = w; c.height = h; g = c.getContext('2d');
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (i = 0; i < 90; i++) {
+      g.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd() * 0.7).toFixed(2) + ')';
+      z = 2 + Math.floor(rnd() * 3);
+      g.fillRect(Math.floor(rnd() * w), Math.floor(rnd() * h * 0.72), z, z);
+    }
+  }
+
+  // block rain and snow, kept light for old hardware
+  var fxMode = '', fxLive = '', drops = [];
+  function fxStep() {
+    var c = $('fx'), g = c.getContext('2d'), w = c.width, h = c.height, i, d, z;
+    if (fxMode === '' && fxLive === '') { return; }
+    g.clearRect(0, 0, w, h);
+    if (fxMode !== fxLive) {
+      fxLive = fxMode; drops = [];
+      var n = fxLive === 'rain' ? 60 : fxLive === 'snow' ? 50 : 0;
+      for (i = 0; i < n; i++) { drops.push({ x: Math.random() * w, y: Math.random() * h, s: 0.6 + Math.random() * 0.8 }); }
+    }
+    if (!fxLive || dimmed) { return; }
+    if (fxLive === 'rain') {
+      g.fillStyle = 'rgba(120,190,255,0.75)';
+      for (i = 0; i < drops.length; i++) {
+        d = drops[i]; d.y += 22 * d.s;
+        if (d.y > h) { d.y = -20; d.x = Math.random() * w; }
+        g.fillRect(Math.floor(d.x), Math.floor(d.y), 4, Math.floor(14 * d.s));
+      }
+    } else {
+      g.fillStyle = 'rgba(255,255,255,0.92)';
+      for (i = 0; i < drops.length; i++) {
+        d = drops[i]; d.y += 2.4 * d.s; d.x += Math.sin((d.y + i * 40) / 45) * 0.8;
+        if (d.y > h) { d.y = -8; d.x = Math.random() * w; }
+        z = Math.floor(4 + d.s * 4);
+        g.fillRect(Math.floor(d.x), Math.floor(d.y), z, z);
+      }
+    }
+  }
+  function sizeCanvases() {
+    $('fx').width = window.innerWidth; $('fx').height = window.innerHeight;
+    fxLive = '~';
+    drawStars();
+  }
+
+  // ---------- weather ----------
+  function loadWeather() {
+    if (cfg.hLat === null) { return; }
+    var url = WX + 'api.open-meteo.com/v1/forecast?latitude=' + cfg.hLat + '&longitude=' + cfg.hLon +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
+      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+      '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max' +
+      '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=2';
+    getJSON(url, function (d) {
+      try {
+        var c = d.current, i, hours = [];
+        for (i = 0; i < d.hourly.time.length; i++) {
+          hours.push({ t: parseLocal(d.hourly.time[i]), temp: d.hourly.temperature_2m[i], pop: d.hourly.precipitation_probability[i] || 0, code: d.hourly.weather_code[i], day: d.hourly.is_day[i] });
+        }
+        wx = { temp: c.temperature_2m, feels: c.apparent_temperature, code: c.weather_code, wind: c.wind_speed_10m, day: c.is_day,
+          hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0], uv: d.daily.uv_index_max[0],
+          sunrise: parseLocal(d.daily.sunrise[0]), sunset: parseLocal(d.daily.sunset[0]), hours: hours };
+        if (demoCode !== null) { wx.code = demoCode; }
+        if (demoPhase) { wx.day = demoPhase === 'night' ? 0 : 1; }
+        wxAt = Date.now(); wxFail = false;
+        renderWeather();
+      } catch (e) { wxFail = true; }
+    }, function () { wxFail = true; });
+  }
+
+  function renderWeather() {
+    if (!wx) { return; }
+    var now = new Date(), i, h, html = '', shown = 0;
+    $('place').innerHTML = cfg.place || '';
+    $('nowicon').innerHTML = icon(wx.code, wx.day);
+    $('temp').innerHTML = Math.round(wx.temp) + '&deg;';
+    $('cond').innerHTML = WORDS[wx.code] || '';
+    $('hilo').innerHTML = 'Feels ' + Math.round(wx.feels) + '&deg; &nbsp; High ' + Math.round(wx.hi) + '&deg; &nbsp; Low ' + Math.round(wx.lo) + '&deg;';
+    var upcoming = [];
+    for (i = 0; i < wx.hours.length; i++) { if (wx.hours[i].t.getTime() > now.getTime() - 5 * MIN) { upcoming.push(wx.hours[i]); } }
+    for (i = 0; i < upcoming.length && shown < 9; i++, shown++) {
+      h = upcoming[i];
+      var hh = h.t.getHours() % 12; if (hh === 0) { hh = 12; }
+      html += '<div class="hr"><div class="t">' + hh + ' ' + ampm(h.t) + '</div><div class="i">' + icon(h.code, h.day) + '</div><div class="d">' + Math.round(h.temp) + '&deg;</div><div class="p">' + (h.pop >= 20 ? Math.round(h.pop / 10) * 10 + '%' : '') + '</div></div>';
+    }
+    $('hours').innerHTML = html;
+    var a = advice(upcoming.slice(0, 10)), g = '';
+    $('advtext').innerHTML = a.text;
+    for (i = 0; i < a.gear.length; i++) { g += '<div class="slot"><div class="box">' + svg(GEAR[a.gear[i]][1]) + '</div><div class="nm">' + GEAR[a.gear[i]][0] + '</div></div>'; }
+    $('gear').innerHTML = g;
+    updateSky(now);
+  }
+
+  function advice(hrs) {
+    var gear = [], i, wet = null, snow = false, storm = false, kd, t = wx.feels, text;
+    for (i = 0; i < hrs.length; i++) {
+      kd = kind(hrs[i].code);
+      if (kd === 'storm') { storm = true; }
+      if (kd === 'snow' && hrs[i].pop >= 30) { snow = true; }
+      if (!wet && hrs[i].pop >= 50) { wet = hrs[i]; }
+    }
+    var nowKind = kind(wx.code);
+    if (storm || nowKind === 'storm') { text = 'Storm alert! Stay dry out there.'; gear.push('umbrella'); }
+    else if (snow || nowKind === 'snow') { text = 'Snow day! Boots on.'; gear.push('boots'); }
+    else if (nowKind === 'rain') { text = 'It&rsquo;s raining. Grab the umbrella!'; gear.push('umbrella'); }
+    else if (wet) { var hh = wet.t.getHours() % 12; if (hh === 0) { hh = 12; } text = 'Rain coming around ' + hh + ' ' + ampm(wet.t) + '. Pack the umbrella!'; gear.push('umbrella'); }
+
+    if (t <= 32) { gear.push('coat'); gear.push('hat'); text = text || 'Freezing! Big coat and a warm hat.'; }
+    else if (t <= 45) { gear.push('coat'); text = text || 'It&rsquo;s cold. Wear your big coat.'; }
+    else if (t <= 60) { gear.push('jacket'); text = text || 'A bit chilly. Take a jacket.'; }
+    else if (t >= 95) { gear.push('tee'); gear.push('water'); text = text || 'Super hot! Bring water.'; }
+    else if (t >= 80) { gear.push('tee'); text = text || 'Warm day. T-shirt weather!'; }
+    else { gear.push('tee'); text = text || 'Nice out. No jacket needed!'; }
+
+    if (wx.day && wx.uv >= 7 && (nowKind === 'clear' || nowKind === 'partly')) { gear.push('shades'); }
+    return { text: text, gear: gear.slice(0, 4) };
+  }
+
+  // ---------- leave time ----------
+  var route = null, routeBusy = false;
+
+  function nextArrival(now) {
+    if (demoArrive) { return demoArrive; }
+    var mins = hm(cfg.arrive), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(mins / 60), mins % 60), n = 0;
+    while (d.getTime() <= now.getTime() || d.getDay() === 0 || d.getDay() === 6) {
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, Math.floor(mins / 60), mins % 60);
+      if (++n > 8) { break; }
+    }
+    return d;
+  }
+  function fallbackSecs() {
+    var s = (+cfg.drive || 15) * 60, kd = wx ? kind(wx.code) : '';
+    if (kd === 'snow') { s = s * 1.3; } else if (kd === 'rain' || kd === 'storm' || kd === 'fog') { s = s * 1.15; }
+    return s;
+  }
+  function loadRoute() {
+    if (!cfg.key || cfg.hLat === null || cfg.dLat === null || routeBusy) { return; }
+    var now = new Date(), arr = nextArrival(now), far = arr.getTime() - now.getTime() > 120 * MIN;
+    var url = 'https://api.tomtom.com/routing/1/calculateRoute/' + cfg.hLat + ',' + cfg.hLon + ':' + cfg.dLat + ',' + cfg.dLon +
+      '/json?key=' + encodeURIComponent(cfg.key) + '&traffic=true&travelMode=car&computeTravelTimeFor=all';
+    if (far) {
+      url += '&arriveAt=' + arr.getFullYear() + '-' + pad(arr.getMonth() + 1) + '-' + pad(arr.getDate()) + 'T' + pad(arr.getHours()) + ':' + pad(arr.getMinutes()) + ':00';
+    }
+    routeBusy = true;
+    getJSON(url, function (d) {
+      routeBusy = false;
+      try {
+        var s = d.routes[0].summary;
+        route = { secs: s.travelTimeInSeconds, base: s.noTrafficTravelTimeInSeconds || s.travelTimeInSeconds, live: !far, at: Date.now(), forArr: arr.getTime() };
+      } catch (e) {}
+    }, function () { routeBusy = false; });
+  }
+
+  function renderLeave(now) {
+    var arr = nextArrival(now);
+    var fresh = route && route.forArr === arr.getTime() && Date.now() - route.at < 45 * MIN;
+    var secs = fresh ? route.secs : fallbackSecs();
+    var driveMin = Math.max(1, Math.round(secs / 60));
+    var leaveAt = new Date(arr.getTime() - driveMin * MIN - (+cfg.prep || 0) * MIN);
+    var left = Math.ceil((leaveAt.getTime() - now.getTime()) / MIN);
+    var cls = '', big, unit = '', sub, bar = 1;
+    var sameDay = arr.getDate() === now.getDate();
+    $('llabel').innerHTML = 'Mission: get to ' + (cfg.name || 'school');
+
+    if (left > 90 || !sameDay) {
+      var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() === arr.getDate() && arr.getTime() - now.getTime() < 48 * 60 * MIN;
+      big = fmtTime(leaveAt); unit = ampm(leaveAt);
+      sub = 'Leave ' + (sameDay ? 'today' : tomorrow ? 'tomorrow' : 'on ' + DAYS[arr.getDay()]);
+    } else if (left > 0) {
+      big = '' + left; unit = left === 1 ? 'minute left' : 'minutes left';
+      cls = left <= 5 ? 'red' : left <= 15 ? 'amber' : '';
+      sub = (left <= 5 ? 'Shoes on! ' : left <= 15 ? 'Get ready! ' : '') + 'Leave by ' + fmtFull(leaveAt);
+      bar = Math.max(0.03, Math.min(1, left / 60));
+    } else {
+      big = 'Time to go!'; cls = 'red'; bar = 0;
+      var eta = new Date(now.getTime() + driveMin * MIN), late = Math.round((eta.getTime() - arr.getTime()) / MIN);
+      sub = (late > 0 ? late + ' min late if you leave now' : 'arrive at ' + fmtFull(eta));
+    }
+    var tr;
+    if (fresh) {
+      var delay = Math.round((route.secs - route.base) / 60);
+      tr = (route.live ? 'Live traffic' : 'Usual traffic for that hour') + ' &middot; ' + driveMin + ' min drive' + (delay >= 2 ? ' (' + delay + ' min slower)' : '') + ' &middot; arrive ' + fmtFull(arr);
+    } else {
+      var extra = Math.round((secs - (+cfg.drive || 15) * 60) / 60);
+      tr = driveMin + ' min drive' + (extra >= 1 ? ' &middot; ' + extra + ' min added for the weather' : '') + ' &middot; arrive ' + fmtFull(arr);
+    }
+    $('leave').className = 'panel' + (cls ? ' ' + cls : '');
+    $('lbig').innerHTML = big; $('lunit').innerHTML = unit; $('lsub').innerHTML = sub; $('ltraffic').innerHTML = tr;
+    $('lfill').style.width = (bar * 100) + '%';
+    return left;
+  }
+
+  // ---------- clock, night dim, main loop ----------
+  var dimmed = false, wakeUntil = 0, lastMinute = -1, lastRoute = 0, lastWx = 0, lastLeft = 999, started = Date.now();
+  function inDimHours(now) {
+    if (demo) { return demo === 'night'; }
+    var mm = now.getHours() * 60 + now.getMinutes(), a = hm(cfg.dimFrom), b = hm(cfg.dimTo);
+    if (a === b) { return false; }
+    return a < b ? (mm >= a && mm < b) : (mm >= a || mm < b);
+  }
+  function tick() {
+    var now = new Date(), t = now.getTime();
+    if (now.getMinutes() !== lastMinute) {
+      lastMinute = now.getMinutes();
+      $('hm').innerHTML = fmtTime(now); $('ampm').innerHTML = ampm(now);
+      $('date').innerHTML = DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate();
+      $('dimtime').innerHTML = fmtTime(now);
+      $('dimsub').innerHTML = wx ? Math.round(wx.temp) + '&deg; &nbsp; ' + (WORDS[wx.code] || '') : '';
+      $('dimbox').style.left = (10 + Math.random() * 36) + '%';
+      $('dimbox').style.top = (14 + Math.random() * 44) + '%';
+      updateSky(now);
+      if (wx && now.getMinutes() === 0) { renderWeather(); }
+      if (now.getHours() === 3 && now.getMinutes() === 7 && t - started > 2 * 60 * MIN) { location.reload(); }
+    }
+    lastLeft = renderLeave(now);
+    var want = inDimHours(now) && t > wakeUntil && !(lastLeft <= 90 && lastLeft > -60 && !demo) && $('settings').className.indexOf('on') < 0;
+    if (want !== dimmed) { dimmed = want; $('dim').className = 'layer' + (dimmed ? ' on' : ''); }
+
+    if (t - lastWx > (wxFail ? 2 : 15) * MIN) { lastWx = t; loadWeather(); }
+    if (t - lastRoute > (lastLeft <= 120 ? 4 : 30) * MIN) { lastRoute = t; loadRoute(); }
+    $('stale').innerHTML = (wx && t - wxAt > 45 * MIN) ? 'Weather last updated ' + fmtFull(new Date(wxAt)) : (!wx && wxFail ? 'Can&rsquo;t reach the weather service. Retrying.' : '');
+  }
+
+  // ---------- settings screen ----------
+  function openSettings() {
+    $('fHome').value = cfg.home; $('fDest').value = cfg.dest; $('fName').value = cfg.name; $('fArrive').value = cfg.arrive;
+    $('fPrep').value = cfg.prep; $('fDrive').value = cfg.drive; $('fDimFrom').value = cfg.dimFrom; $('fDimTo').value = cfg.dimTo; $('fKey').value = cfg.key;
+    $('smsg').innerHTML = ''; $('settings').className = 'layer on';
+  }
+  function closeSettings() { $('settings').className = 'layer'; }
+  function persist() { try { localStorage.setItem('sky.cfg', JSON.stringify(cfg)); } catch (e) {} }
+  function tomtomGeo(q, key, ok, fail) {
+    getJSON('https://api.tomtom.com/search/2/geocode/' + encodeURIComponent(q) + '.json?limit=1&key=' + encodeURIComponent(key), function (d) {
+      if (d.results && d.results.length) { ok(d.results[0]); } else { fail(); }
+    }, fail);
+  }
+  function save() {
+    var msg = $('smsg'), home = $('fHome').value.replace(/^\s+|\s+$/g, ''), dest = $('fDest').value.replace(/^\s+|\s+$/g, ''), key = $('fKey').value.replace(/\s+/g, '');
+    if (!home) { msg.innerHTML = 'Enter your home address or city first.'; return; }
+    cfg.name = $('fName').value || 'School'; cfg.arrive = $('fArrive').value || '08:00';
+    cfg.prep = Math.max(0, parseInt($('fPrep').value, 10) || 0); cfg.drive = Math.max(1, parseInt($('fDrive').value, 10) || 15);
+    cfg.dimFrom = $('fDimFrom').value || '20:00'; cfg.dimTo = $('fDimTo').value || '06:00';
+    msg.innerHTML = 'Looking up addresses&hellip;';
+    function done() {
+      cfg.home = home; cfg.dest = dest; cfg.key = key; persist();
+      route = null; lastWx = 0; lastRoute = 0; wx = null; skyKey = '';
+      closeSettings(); tick();
+    }
+    if (key) {
+      tomtomGeo(home, key, function (res) {
+        cfg.hLat = res.position.lat; cfg.hLon = res.position.lon;
+        cfg.place = (res.address && (res.address.municipality || res.address.localName || res.address.countrySecondarySubdivision)) || '';
+        if (!dest) { cfg.dLat = null; cfg.dLon = null; done(); return; }
+        tomtomGeo(dest, key, function (r2) { cfg.dLat = r2.position.lat; cfg.dLon = r2.position.lon; done(); },
+          function () { msg.innerHTML = 'Couldn&rsquo;t find the destination address. Check it and try again.'; });
+      }, function () { msg.innerHTML = 'Couldn&rsquo;t find the home address. Check the address and the TomTom key.'; });
+    } else {
+      getJSON(WX + 'geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(home.split(',')[0]), function (d) {
+        if (!d.results || !d.results.length) { msg.innerHTML = 'Couldn&rsquo;t find that place. Without a TomTom key, enter just the city name.'; return; }
+        cfg.hLat = d.results[0].latitude; cfg.hLon = d.results[0].longitude; cfg.place = d.results[0].name; cfg.dLat = null; cfg.dLon = null;
+        done();
+      }, function () { msg.innerHTML = 'Couldn&rsquo;t reach the lookup service. Check the Wi-Fi.'; });
+    }
+  }
+  $('cog').onclick = openSettings;
+  $('bSave').onclick = save;
+  $('bCancel').onclick = function () { if (cfg.hLat !== null) { closeSettings(); } };
+  $('dim').onclick = function () { wakeUntil = Date.now() + 45000; tick(); };
+
+  // ---------- start ----------
+  sizeCanvases();
+  window.addEventListener('resize', sizeCanvases, false);
+  window.addEventListener('orientationchange', function () { setTimeout(sizeCanvases, 400); }, false);
+  updateSky(new Date());
+  if (cfg.hLat === null) { openSettings(); }
+  tick();
+  setInterval(tick, 1000);
+  setInterval(fxStep, 50);
+})();
+</script>
+</body>
+</html>
