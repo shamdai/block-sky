@@ -23,15 +23,15 @@ body {
 
 /* square sun and moon */
 #orb {
-  position: absolute; width: 13vh; height: 13vh; margin: -6.5vh 0 0 -6.5vh; border-radius: 2.2vh; opacity: 0;
-  background: #ffd43b; box-shadow: 0 0 0 1.6vh rgba(255,212,59,0.28), 0 0 0 3.4vh rgba(255,212,59,0.13);
+  position: absolute; width: 10vh; height: 10vh; margin: -5vh 0 0 -5vh; border-radius: 1.8vh; opacity: 0;
+  background: #ffd43b; box-shadow: 0 0 0 0.9vh rgba(255,212,59,0.28), 0 0 0 2vh rgba(255,212,59,0.13);
   -webkit-transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease; transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease;
 }
 #orb i { position: absolute; border-radius: 0.8vh; background: #c5cde0; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
 #orb i:nth-child(1) { left: 18%; top: 20%; width: 26%; height: 26%; }
 #orb i:nth-child(2) { left: 56%; top: 52%; width: 22%; height: 22%; }
 #orb i:nth-child(3) { left: 24%; top: 64%; width: 14%; height: 14%; }
-#orb.moon { background: #eef1f8; box-shadow: 0 0 0 1.6vh rgba(220,228,255,0.14); }
+#orb.moon { background: #eef1f8; box-shadow: 0 0 0 1vh rgba(220,228,255,0.14); }
 #orb.moon i { opacity: 1; }
 
 /* block clouds */
@@ -62,14 +62,14 @@ body {
 .row { display: -webkit-flex; display: flex; }
 .pop { text-shadow: 0 0.7vh 0 rgba(0,0,0,0.28); }
 #top { -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: flex-start; align-items: flex-start; }
-#time { font-size: 23vh; line-height: 0.92; letter-spacing: -0.01em; white-space: nowrap; }
+#time { font-size: 20vh; line-height: 0.92; letter-spacing: -0.01em; white-space: nowrap; }
 #ampm { font-size: 5.4vh; margin-left: 1vw; }
 #date { font-size: 4.2vh; margin-top: 1.6vh; text-shadow: 0 0.4vh 0 rgba(0,0,0,0.3), 0 0 1.4vh rgba(0,0,0,0.35); }
 #wx { text-align: right; }
 #place { font-size: 2.7vh; letter-spacing: 0.18em; text-transform: uppercase; text-shadow: 0 0.3vh 0 rgba(0,0,0,0.25); }
 #nowrow { -webkit-justify-content: flex-end; justify-content: flex-end; -webkit-align-items: center; align-items: center; }
-#nowicon { width: 15vh; height: 15vh; margin-right: 1.2vw; }
-#temp { font-size: 18vh; line-height: 1.05; }
+#nowicon { width: 12vh; height: 12vh; margin-right: 1.2vw; }
+#temp { font-size: 15vh; line-height: 1.05; }
 #cond { font-size: 4.2vh; text-shadow: 0 0.4vh 0 rgba(0,0,0,0.3), 0 0 1.4vh rgba(0,0,0,0.35); }
 #hilo { font-size: 2.8vh; margin-top: 0.6vh; text-shadow: 0 0.3vh 0 rgba(0,0,0,0.3), 0 0 1.2vh rgba(0,0,0,0.4); }
 
@@ -159,14 +159,14 @@ svg { display: block; width: 100%; height: 100%; }
   </div>
   <div id="mid" class="row">
     <div id="leave" class="panel">
-      <div id="llabel" class="tag">Mission: get to school</div>
+      <div id="llabel" class="tag">Mission</div>
       <div id="lbigrow" class="row pop"><span id="lbig">--</span><span id="lunit"></span></div>
       <div id="lsub"></div>
       <div id="ltraffic"></div>
       <div id="lbar"><div id="lfill"></div></div>
     </div>
     <div id="advice" class="panel">
-      <div class="tag">Gear up</div>
+      <div id="glabel" class="tag">Gear up</div>
       <div id="advtext"></div>
       <div id="gear" class="row"></div>
     </div>
@@ -182,6 +182,8 @@ svg { display: block; width: 100%; height: 100%; }
   <div id="form">
     <h1>Set up this screen</h1>
     <p>Everything here is saved only on this iPad. Addresses are sent to TomTom to work out the drive; with no key, the screen uses your usual drive time instead. To come back here later, tap the top-right corner of the screen.</p>
+    <label>Player name</label>
+    <input id="fKid" type="text" autocomplete="off" autocorrect="off">
     <label>Home address (or just a city, if you have no key)</label>
     <input id="fHome" type="text" autocomplete="off" autocorrect="off">
     <label>Destination address</label>
@@ -210,13 +212,14 @@ svg { display: block; width: 100%; height: 100%; }
   'use strict';
 
   function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var MIN = 60000;
 
   // ---------- settings ----------
-  var DEFAULTS = { home: '', dest: '', name: 'School', arrive: '08:00', prep: 10, drive: 15, dimFrom: '20:00', dimTo: '06:00', key: '', hLat: null, hLon: null, dLat: null, dLon: null, place: '' };
+  var DEFAULTS = { kid: 'Jadou', home: '', dest: '', name: 'School', arrive: '08:00', prep: 10, drive: 15, dimFrom: '20:00', dimTo: '06:00', key: '', hLat: null, hLon: null, dLat: null, dLon: null, place: '' };
   var cfg = {}, k;
   for (k in DEFAULTS) { if (DEFAULTS.hasOwnProperty(k)) { cfg[k] = DEFAULTS[k]; } }
   try {
@@ -366,8 +369,8 @@ svg { display: block; width: 100%; height: 100%; }
     }
     f = Math.max(0, Math.min(1, f));
     orb.className = night ? 'moon' : '';
-    orb.style.left = (52 + 5 * f) + '%';
-    orb.style.top = (19 - 7 * Math.sin(Math.PI * f)) + '%';
+    orb.style.left = '56.2%';
+    orb.style.top = (16 - 7 * Math.sin(Math.PI * f)) + '%';
     orb.style.opacity = clearish ? 1 : kd === 'cloud' ? 0.3 : 0;
     fxMode = (kd === 'rain' || kd === 'storm') ? 'rain' : kd === 'snow' ? 'snow' : '';
   }
@@ -536,7 +539,8 @@ svg { display: block; width: 100%; height: 100%; }
     var left = Math.ceil((leaveAt.getTime() - now.getTime()) / MIN);
     var cls = '', big, unit = '', sub, bar = 1;
     var sameDay = arr.getDate() === now.getDate();
-    $('llabel').innerHTML = 'Mission: get to ' + (cfg.name || 'school');
+    $('llabel').innerHTML = (cfg.kid ? esc(cfg.kid) + '&rsquo;s mission' : 'Mission') + ': get to ' + esc(cfg.name || 'school');
+    $('glabel').innerHTML = cfg.kid ? 'Gear up, ' + esc(cfg.kid) + '!' : 'Gear up';
 
     if (left > 90 || !sameDay) {
       var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() === arr.getDate() && arr.getTime() - now.getTime() < 48 * 60 * MIN;
@@ -599,7 +603,7 @@ svg { display: block; width: 100%; height: 100%; }
 
   // ---------- settings screen ----------
   function openSettings() {
-    $('fHome').value = cfg.home; $('fDest').value = cfg.dest; $('fName').value = cfg.name; $('fArrive').value = cfg.arrive;
+    $('fKid').value = cfg.kid; $('fHome').value = cfg.home; $('fDest').value = cfg.dest; $('fName').value = cfg.name; $('fArrive').value = cfg.arrive;
     $('fPrep').value = cfg.prep; $('fDrive').value = cfg.drive; $('fDimFrom').value = cfg.dimFrom; $('fDimTo').value = cfg.dimTo; $('fKey').value = cfg.key;
     $('smsg').innerHTML = ''; $('settings').className = 'layer on';
   }
@@ -613,7 +617,7 @@ svg { display: block; width: 100%; height: 100%; }
   function save() {
     var msg = $('smsg'), home = $('fHome').value.replace(/^\s+|\s+$/g, ''), dest = $('fDest').value.replace(/^\s+|\s+$/g, ''), key = $('fKey').value.replace(/\s+/g, '');
     if (!home) { msg.innerHTML = 'Enter your home address or city first.'; return; }
-    cfg.name = $('fName').value || 'School'; cfg.arrive = $('fArrive').value || '08:00';
+    cfg.kid = $('fKid').value.replace(/^\s+|\s+$/g, ''); cfg.name = $('fName').value || 'School'; cfg.arrive = $('fArrive').value || '08:00';
     cfg.prep = Math.max(0, parseInt($('fPrep').value, 10) || 0); cfg.drive = Math.max(1, parseInt($('fDrive').value, 10) || 15);
     cfg.dimFrom = $('fDimFrom').value || '20:00'; cfg.dimTo = $('fDimTo').value || '06:00';
     msg.innerHTML = 'Looking up addresses&hellip;';
