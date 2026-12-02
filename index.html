@@ -25,7 +25,7 @@ body {
 #orb {
   position: absolute; width: 10vh; height: 10vh; margin: -5vh 0 0 -5vh; border-radius: 1.8vh; opacity: 0;
   background: #ffd43b; box-shadow: 0 0 0 0.9vh rgba(255,212,59,0.28), 0 0 0 2vh rgba(255,212,59,0.13);
-  -webkit-transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease; transition: opacity 4s ease, left 60s linear, top 60s linear, background 4s ease;
+  -webkit-transition: opacity 4s ease; transition: opacity 4s ease;
 }
 #orb i { position: absolute; border-radius: 0.8vh; background: #c5cde0; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; }
 #orb i:nth-child(1) { left: 18%; top: 20%; width: 26%; height: 26%; }
@@ -35,7 +35,7 @@ body {
 #orb.moon i { opacity: 1; }
 
 /* block clouds */
-.cloud { position: absolute; width: 22vh; height: 9.5vh; left: -40%; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; -webkit-animation: drift 210s linear infinite; animation: drift 210s linear infinite; }
+.cloud { position: absolute; width: 22vh; height: 9.5vh; left: -45%; -webkit-backface-visibility: hidden; opacity: 0; -webkit-transition: opacity 4s ease; transition: opacity 4s ease; -webkit-animation: drift 210s linear infinite; animation: drift 210s linear infinite; }
 .cloud i { position: absolute; background: #fff; border-radius: 1.4vh; }
 .cloud i:nth-child(1) { left: 0; bottom: 0; width: 100%; height: 52%; }
 .cloud i:nth-child(2) { left: 16%; bottom: 36%; width: 44%; height: 64%; }
@@ -44,8 +44,6 @@ body {
 #c2 { top: 37vh; width: 30vh; height: 13vh; -webkit-animation-duration: 300s; animation-duration: 300s; -webkit-animation-delay: -110s; animation-delay: -110s; }
 #c3 { top: 34.5vh; width: 18vh; height: 8vh; -webkit-animation-duration: 260s; animation-duration: 260s; -webkit-animation-delay: -200s; animation-delay: -200s; }
 #c4 { top: 36vh; width: 26vh; height: 11vh; -webkit-animation-duration: 340s; animation-duration: 340s; -webkit-animation-delay: -30s; animation-delay: -30s; }
-@-webkit-keyframes drift { from { left: -40%; } to { left: 110%; } }
-@keyframes drift { from { left: -40%; } to { left: 110%; } }
 
 /* block hills */
 #land { top: auto; bottom: 0; height: 24vh; }
@@ -74,7 +72,7 @@ body {
 #hilo { font-size: 2.8vh; margin-top: 0.6vh; text-shadow: 0 0.3vh 0 rgba(0,0,0,0.3), 0 0 1.2vh rgba(0,0,0,0.4); }
 
 #mid { -webkit-flex: 1; flex: 1; -webkit-align-items: center; align-items: center; min-height: 0; }
-.panel { background: rgba(16,22,44,0.62); border: 0.5vh solid rgba(255,255,255,0.9); border-radius: 2.6vh; box-shadow: 0 1vh 0 rgba(0,0,0,0.28); box-sizing: border-box; }
+.panel { background: rgba(16,22,44,0.9); border: 0.5vh solid rgba(255,255,255,0.9); border-radius: 2.6vh; box-shadow: 0 1vh 0 rgba(0,0,0,0.28); box-sizing: border-box; }
 #leave { -webkit-flex: 0 0 55%; flex: 0 0 55%; padding: 2vh 2.2vw 2.4vh; -webkit-transition: background 1.5s ease; transition: background 1.5s ease; }
 #leave.amber { background: #f59f00; }
 #leave.red { background: #e8312a; -webkit-animation: pulse 1.2s ease-in-out infinite; animation: pulse 1.2s ease-in-out infinite; }
@@ -87,7 +85,7 @@ body {
 #lsub { font-size: 3vh; }
 #ltraffic { font-size: 2.3vh; opacity: 0.85; margin-top: 0.6vh; font-weight: normal; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 #lbar { height: 3vh; border-radius: 1.2vh; background: rgba(0,0,0,0.38); border: 0.4vh solid #fff; margin-top: 1.4vh; overflow: hidden; }
-#lfill { height: 100%; width: 100%; background: #37d657; box-shadow: inset 0 1vh 0 rgba(255,255,255,0.35); -webkit-transition: width 1s linear, background 1.5s ease; transition: width 1s linear, background 1.5s ease; }
+#lfill { height: 100%; width: 100%; background: #37d657; box-shadow: inset 0 1vh 0 rgba(255,255,255,0.35); }
 #leave.amber #lfill { background: #fff3bf; }
 #leave.red #lfill { background: #ffe3e3; }
 
@@ -99,7 +97,7 @@ body {
 .slot .nm { font-size: 1.9vh; margin-top: 0.6vh; letter-spacing: 0.04em; text-transform: uppercase; }
 
 #hours { margin-top: 1vh; }
-.hr { -webkit-flex: 1; flex: 1; text-align: center; margin: 0 0.5vw; padding: 1vh 0 0.8vh; background: rgba(16,22,44,0.66); border: 0.4vh solid rgba(255,255,255,0.85); border-radius: 1.8vh; box-shadow: 0 0.7vh 0 rgba(0,0,0,0.28); }
+.hr { -webkit-flex: 1; flex: 1; text-align: center; margin: 0 0.5vw; padding: 1vh 0 0.8vh; background: rgba(16,22,44,0.9); border: 0.4vh solid rgba(255,255,255,0.85); border-radius: 1.8vh; box-shadow: 0 0.7vh 0 rgba(0,0,0,0.28); }
 .hr:first-child { margin-left: 0; } .hr:last-child { margin-right: 0; }
 .hr .t { font-size: 2.3vh; letter-spacing: 0.04em; }
 .hr .i { width: 6.6vh; height: 6.6vh; margin: 0.3vh auto 0; }
@@ -107,12 +105,13 @@ body {
 .hr .p { font-size: 2.1vh; height: 2.6vh; color: #8fd3ff; }
 svg { display: block; width: 100%; height: 100%; }
 
-#stale { position: absolute; left: 3.4vw; top: 0.8vh; font-size: 1.8vh; opacity: 0.75; font-weight: normal; }
+#stale { position: absolute; left: 3.4vw; top: 0.6vh; font-size: 2.4vh; }
 #cog { position: absolute; right: 0; top: 0; width: 8vh; height: 4vh; }
 
 #dim { background: #000; opacity: 0; pointer-events: none; -webkit-transition: opacity 3s ease; transition: opacity 3s ease; }
 #dim.on { opacity: 1; pointer-events: auto; }
-#dimbox { position: absolute; left: 30%; top: 34%; color: #4d4d4d; -webkit-transition: left 20s ease, top 20s ease; transition: left 20s ease, top 20s ease; }
+#dimbox { position: absolute; left: 30%; top: 34%; color: #4d4d4d; }
+#dimhint { font-size: 2.2vh; margin-top: 2vh; color: #333; font-weight: normal; }
 #dimtime { font-size: 22vh; line-height: 1; white-space: nowrap; }
 #dimsub { font-size: 4vh; margin-top: 1vh; }
 
@@ -176,7 +175,7 @@ svg { display: block; width: 100%; height: 100%; }
   <div id="cog"></div>
 </div>
 
-<div id="dim" class="layer"><div id="dimbox"><div id="dimtime"></div><div id="dimsub"></div></div></div>
+<div id="dim" class="layer"><div id="dimbox"><div id="dimtime"></div><div id="dimsub"></div><div id="dimhint">Night mode &middot; tap the screen to wake</div></div></div>
 
 <div id="settings" class="layer">
   <div id="form">
@@ -213,6 +212,8 @@ svg { display: block; width: 100%; height: 100%; }
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var shown = {};
+  function put(id, html) { if (shown[id] !== html) { shown[id] = html; $(id).innerHTML = html; } }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -402,21 +403,28 @@ svg { display: block; width: 100%; height: 100%; }
     if (fxLive === 'rain') {
       g.fillStyle = 'rgba(120,190,255,0.75)';
       for (i = 0; i < drops.length; i++) {
-        d = drops[i]; d.y += 22 * d.s;
+        d = drops[i]; d.y += 38 * d.s;
         if (d.y > h) { d.y = -20; d.x = Math.random() * w; }
         g.fillRect(Math.floor(d.x), Math.floor(d.y), 4, Math.floor(14 * d.s));
       }
     } else {
       g.fillStyle = 'rgba(255,255,255,0.92)';
       for (i = 0; i < drops.length; i++) {
-        d = drops[i]; d.y += 2.4 * d.s; d.x += Math.sin((d.y + i * 40) / 45) * 0.8;
+        d = drops[i]; d.y += 4.2 * d.s; d.x += Math.sin((d.y + i * 40) / 45) * 0.8;
         if (d.y > h) { d.y = -8; d.x = Math.random() * w; }
         z = Math.floor(4 + d.s * 4);
         g.fillRect(Math.floor(d.x), Math.floor(d.y), z, z);
       }
     }
   }
+  function cloudKeyframes() {
+    var w = Math.round(window.innerWidth * 1.6), st = $('driftcss');
+    if (!st) { st = document.createElement('style'); st.id = 'driftcss'; document.getElementsByTagName('head')[0].appendChild(st); }
+    st.innerHTML = '@-webkit-keyframes drift{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(' + w + 'px,0,0)}}' +
+      '@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(' + w + 'px,0,0)}}';
+  }
   function sizeCanvases() {
+    cloudKeyframes();
     $('fx').width = window.innerWidth; $('fx').height = window.innerHeight;
     fxLive = '~';
     drawStars();
@@ -539,8 +547,8 @@ svg { display: block; width: 100%; height: 100%; }
     var left = Math.ceil((leaveAt.getTime() - now.getTime()) / MIN);
     var cls = '', big, unit = '', sub, bar = 1;
     var sameDay = arr.getDate() === now.getDate();
-    $('llabel').innerHTML = (cfg.kid ? esc(cfg.kid) + '&rsquo;s mission' : 'Mission') + ': get to ' + esc(cfg.name || 'school');
-    $('glabel').innerHTML = cfg.kid ? 'Gear up, ' + esc(cfg.kid) + '!' : 'Gear up';
+    put('llabel', (cfg.kid ? esc(cfg.kid) + '&rsquo;s mission' : 'Mission') + ': get to ' + esc(cfg.name || 'school'));
+    put('glabel', cfg.kid ? 'Gear up, ' + esc(cfg.kid) + '!' : 'Gear up');
 
     if (left > 90 || !sameDay) {
       var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() === arr.getDate() && arr.getTime() - now.getTime() < 48 * 60 * MIN;
@@ -564,9 +572,10 @@ svg { display: block; width: 100%; height: 100%; }
       var extra = Math.round((secs - (+cfg.drive || 15) * 60) / 60);
       tr = driveMin + ' min drive' + (extra >= 1 ? ' &middot; ' + extra + ' min added for the weather' : '') + ' &middot; arrive ' + fmtFull(arr);
     }
-    $('leave').className = 'panel' + (cls ? ' ' + cls : '');
-    $('lbig').innerHTML = big; $('lunit').innerHTML = unit; $('lsub').innerHTML = sub; $('ltraffic').innerHTML = tr;
-    $('lfill').style.width = (bar * 100) + '%';
+    if (shown.cls !== cls) { shown.cls = cls; $('leave').className = 'panel' + (cls ? ' ' + cls : ''); }
+    put('lbig', big); put('lunit', unit); put('lsub', sub); put('ltraffic', tr);
+    var bw = Math.round(bar * 100) + '%';
+    if (shown.bar !== bw) { shown.bar = bw; $('lfill').style.width = bw; }
     return left;
   }
 
@@ -598,7 +607,7 @@ svg { display: block; width: 100%; height: 100%; }
 
     if (t - lastWx > (wxFail ? 2 : 15) * MIN) { lastWx = t; loadWeather(); }
     if (t - lastRoute > (lastLeft <= 120 ? 4 : 30) * MIN) { lastRoute = t; loadRoute(); }
-    $('stale').innerHTML = (wx && t - wxAt > 45 * MIN) ? 'Weather last updated ' + fmtFull(new Date(wxAt)) : (!wx && wxFail ? 'Can&rsquo;t reach the weather service. Retrying.' : '');
+    put('stale', (wx && t - wxAt > 45 * MIN) ? 'Weather last updated ' + fmtFull(new Date(wxAt)) : (!wx && wxFail ? 'Can&rsquo;t reach the weather service. Retrying.' : ''));
   }
 
   // ---------- settings screen ----------
@@ -655,7 +664,7 @@ svg { display: block; width: 100%; height: 100%; }
   if (cfg.hLat === null) { openSettings(); }
   tick();
   setInterval(tick, 1000);
-  setInterval(fxStep, 50);
+  setInterval(fxStep, 90);
 })();
 </script>
 </body>
