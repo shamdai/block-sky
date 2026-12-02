@@ -127,7 +127,24 @@ svg { display: block; width: 100%; height: 100%; }
 .pair > div:last-child { margin-right: 0; }
 #form button { font-size: 18px; font-family: inherit; padding: 12px 26px; border-radius: 10px; border: 0; margin: 26px 12px 0 0; background: #fff; color: #10203f; font-weight: 600; -webkit-appearance: none; }
 #form button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); }
-#smsg { font-size: 15px; margin-top: 16px; min-height: 20px; color: #ffd27a; }
+#smsg, #hmsg { font-size: 15px; margin-top: 10px; min-height: 20px; color: #ffd27a; }
+#form select { display: block; width: 100%; font-size: 18px; padding: 10px; border-radius: 9px; background: rgba(255,255,255,0.9); color: #10203f; }
+.pair > div.fit { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+#form #bHue { margin: 0; padding: 11px 18px; }
+
+/* lights */
+.hr.lt { cursor: pointer; background: rgba(60,48,8,0.9); }
+#lights { display: none; background: rgba(4,8,24,0.72); }
+#lights.on { display: block; }
+#lpanel { position: absolute; left: 7%; top: 6%; width: 86%; height: 88%; padding: 3vh 3vw; }
+#ldone { position: absolute; right: 2.6vw; top: 2.4vh; font-size: 3vh; padding: 1.2vh 2.6vw; border-radius: 1.6vh; background: #fff; color: #10203f; cursor: pointer; box-shadow: 0 0.7vh 0 rgba(0,0,0,0.3); }
+.lrow { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 1vh -0.6vw 2.2vh; }
+.lb { -webkit-flex: 1; flex: 1; margin: 0.7vh 0.6vw; padding: 2.4vh 1vw; text-align: center; font-size: 3.6vh; border-radius: 2vh; border: 0.5vh solid #fff; background: rgba(255,255,255,0.12); box-shadow: 0 0.9vh 0 rgba(0,0,0,0.35); cursor: pointer; }
+.lb.on { background: #ffd43b; color: #2b2100; }
+.lb.big { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; font-size: 6vh; padding: 2.2vh 1vw; }
+.lbi { width: 11vh; height: 11vh; margin-right: 2vw; }
+.lb.sc { -webkit-flex: 0 0 29.5%; flex: 0 0 29.5%; font-size: 3vh; padding: 2vh 0.5vw; }
+.lnone { font-size: 2.6vh; margin: 1vh 0.6vw; font-weight: normal; opacity: 0.85; }
 </style>
 </head>
 <body>
@@ -174,6 +191,15 @@ svg { display: block; width: 100%; height: 100%; }
   <div id="cog"></div>
 </div>
 
+<div id="lights" class="layer"><div id="lpanel" class="panel">
+  <div id="lroom" class="tag">Lights</div><div id="ldone">Done</div>
+  <div class="lrow"><div id="lpower" class="lb big"></div></div>
+  <div class="tag">Brightness</div>
+  <div class="lrow"><div id="lv0" class="lb" data-lv="0">Dim</div><div id="lv1" class="lb" data-lv="1">Medium</div><div id="lv2" class="lb" data-lv="2">Bright</div></div>
+  <div class="tag">Scenes</div>
+  <div id="lscenes" class="lrow"></div>
+</div></div>
+
 <div id="dim" class="layer"><div id="dimbox"><div id="dimtime"></div><div id="dimsub"></div><div id="dimhint">Night mode &middot; tap the screen to wake</div></div></div>
 
 <div id="settings" class="layer">
@@ -200,6 +226,12 @@ svg { display: block; width: 100%; height: 100%; }
     </div>
     <label>TomTom key for live traffic (optional)</label>
     <input id="fKey" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="huebox">
+      <label>Philips Hue bridge address</label>
+      <div class="pair"><div><input id="fHueIp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="fit"><button id="bHue" class="ghost">Connect lights</button></div></div>
+      <div id="hmsg"></div>
+      <div id="hroomrow" style="display:none"><label>Room this screen controls</label><select id="fHueRoom"></select></div>
+    </div>
     <div id="smsg"></div>
     <button id="bSave">Save</button><button id="bCancel" class="ghost">Cancel</button>
   </div>
@@ -219,7 +251,7 @@ svg { display: block; width: 100%; height: 100%; }
   var MIN = 60000;
 
   // ---------- settings ----------
-  var DEFAULTS = { kid: 'Jadou', home: '', dest: '', name: 'School', arrive: '08:00', prep: 10, drive: 15, dimFrom: '20:00', dimTo: '06:00', key: '', hLat: null, hLon: null, dLat: null, dLon: null, place: '' };
+  var DEFAULTS = { kid: 'Jadou', home: '', dest: '', name: 'School', arrive: '08:00', prep: 10, drive: 15, dimFrom: '20:00', dimTo: '06:00', key: '', hLat: null, hLon: null, dLat: null, dLon: null, place: '', hueIp: '', hueKey: '', hueRoom: '', hueRoomName: '' };
   var cfg = {}, k;
   for (k in DEFAULTS) { if (DEFAULTS.hasOwnProperty(k)) { cfg[k] = DEFAULTS[k]; } }
   try {
@@ -460,12 +492,14 @@ svg { display: block; width: 100%; height: 100%; }
     $('hilo').innerHTML = 'Feels ' + Math.round(wx.feels) + '&deg; &nbsp; High ' + Math.round(wx.hi) + '&deg; &nbsp; Low ' + Math.round(wx.lo) + '&deg;';
     var upcoming = [];
     for (i = 0; i < wx.hours.length; i++) { if (wx.hours[i].t.getTime() > now.getTime() - 5 * MIN) { upcoming.push(wx.hours[i]); } }
-    for (i = 0; i < upcoming.length && shown < 9; i++, shown++) {
+    for (i = 0; i < upcoming.length && shown < (hueReady() ? 8 : 9); i++, shown++) {
       h = upcoming[i];
       var hh = h.t.getHours() % 12; if (hh === 0) { hh = 12; }
       html += '<div class="hr"><div class="t">' + hh + ' ' + ampm(h.t) + '</div><div class="i">' + icon(h.code, h.day) + '</div><div class="d">' + Math.round(h.temp) + '&deg;</div><div class="p">' + (h.pop >= 20 ? Math.round(h.pop / 10) * 10 + '%' : '') + '</div></div>';
     }
+    if (hueReady()) { html += '<div class="hr lt" id="ltile"><div class="t">Lights</div><div class="i" id="lticon"></div><div class="d" id="ltstate">&hellip;</div><div class="p"></div></div>'; }
     $('hours').innerHTML = html;
+    paintTile();
     var a = advice(upcoming.slice(0, 10)), g = '';
     $('advtext').innerHTML = a.text;
     for (i = 0; i < a.gear.length; i++) { g += '<div class="slot"><div class="box">' + svg(GEAR[a.gear[i]][1]) + '</div><div class="nm">' + GEAR[a.gear[i]][0] + '</div></div>'; }
@@ -597,16 +631,157 @@ svg { display: block; width: 100%; height: 100%; }
       if (now.getHours() === 3 && now.getMinutes() === 7 && t - started > 2 * 60 * MIN) { location.reload(); }
     }
     lastLeft = renderLeave(now);
-    var want = inDimHours(now) && t > wakeUntil && !(lastLeft <= 90 && lastLeft > -60 && !demo) && $('settings').className.indexOf('on') < 0;
+    var want = inDimHours(now) && t > wakeUntil && !(lastLeft <= 90 && lastLeft > -60 && !demo) && $('settings').className.indexOf('on') < 0 && !lightsOpen;
     if (want !== dimmed) { dimmed = want; $('dim').className = 'layer' + (dimmed ? ' on' : ''); }
+    if (lightsOpen && t - lightsIdle > 30000) { closeLights(); }
+    if (hueReady() && !dimmed && t - lastHue > (lightsOpen ? 5 : 30) * 1000) { lastHue = t; loadHue(); }
 
     if (t - lastWx > (wxFail ? 2 : 15) * MIN) { lastWx = t; loadWeather(); }
     if (t - lastRoute > (lastLeft <= 120 ? 4 : 30) * MIN) { lastRoute = t; loadRoute(); }
     put('stale', (wx && t - wxAt > 45 * MIN) ? 'Weather last updated ' + fmtFull(new Date(wxAt)) : (!wx && wxFail ? 'Can&rsquo;t reach the weather service. Retrying.' : ''));
   }
 
+  // ---------- Philips Hue ----------
+  // The bridge only speaks plain HTTP on the home network, so lights work only when this page is served over http.
+  var HUE_OK = location.protocol === 'http:';
+  var hueState = { on: null, bri: 0, err: false }, lastHue = 0, scenesFor = '', lightsOpen = false, lightsIdle = 0, hueGuess = '', pairTimer = null;
+  var LEVELS = [['Dim', 40], ['Medium', 140], ['Bright', 254]];
+  function hueReady() { return !!(HUE_OK && cfg.hueIp && cfg.hueKey && cfg.hueRoom); }
+  function hueReq(method, path, body, ok, fail, ip) {
+    var x = new XMLHttpRequest();
+    x.open(method, 'http://' + (ip || cfg.hueIp) + '/api' + path, true);
+    x.timeout = 8000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      var d = null;
+      if (x.status === 200) { try { d = JSON.parse(x.responseText); } catch (e) {} }
+      if (d !== null) { if (ok) { ok(d); } } else if (fail) { fail(x.status); }
+    };
+    try { x.send(body ? JSON.stringify(body) : null); } catch (e) { if (fail) { fail(0); } }
+  }
+  function bulb(on) {
+    var g = on ? '#ffd43b' : '#5c6470', g2 = on ? '#fab005' : '#495057';
+    return (on ? r(0, 4, 2, 1, '#ffe066') + r(14, 4, 2, 1, '#ffe066') + r(2, 0, 1, 2, '#ffe066') + r(13, 0, 1, 2, '#ffe066') : '') +
+      r(5, 1, 6, 1, g) + r(4, 2, 8, 6, g) + r(5, 8, 6, 2, g2) + r(6, 3, 2, 2, on ? '#fff3bf' : '#868e96') +
+      r(6, 10, 4, 1, '#ced4da') + r(6, 11, 4, 1, '#adb5bd') + r(6, 12, 4, 1, '#ced4da') + r(7, 13, 2, 1, '#868e96');
+  }
+  function paintTile() {
+    var ic = $('lticon'), st = $('ltstate');
+    if (!ic) { return; }
+    ic.innerHTML = svg(bulb(hueState.on === true));
+    st.innerHTML = hueState.err ? '?' : hueState.on === null ? '&hellip;' : hueState.on ? 'On' : 'Off';
+  }
+  function paintLights() {
+    if (!lightsOpen) { return; }
+    var on = hueState.on === true, i, lv = -1, best = 999;
+    $('lpower').className = 'lb big' + (on ? ' on' : '');
+    $('lpower').innerHTML = '<div class="lbi">' + svg(bulb(on)) + '</div>' + (hueState.err ? 'Can&rsquo;t reach the lights' : on ? 'Lights on' : 'Lights off');
+    if (on) { for (i = 0; i < LEVELS.length; i++) { if (Math.abs(LEVELS[i][1] - hueState.bri) < best) { best = Math.abs(LEVELS[i][1] - hueState.bri); lv = i; } } }
+    for (i = 0; i < LEVELS.length; i++) { $('lv' + i).className = 'lb' + (i === lv ? ' on' : ''); }
+  }
+  function loadHue() {
+    if (!hueReady()) { return; }
+    hueReq('GET', '/' + cfg.hueKey + '/groups/' + cfg.hueRoom, null, function (d) {
+      if (d && d.state) { hueState.on = !!d.state.any_on; hueState.bri = (d.action && d.action.bri) || 0; hueState.err = false; }
+      else { hueState.err = true; }
+      paintTile(); paintLights();
+    }, function () { hueState.err = true; paintTile(); paintLights(); });
+  }
+  function hueAct(body) {
+    lightsIdle = Date.now();
+    if (body.on !== undefined) { hueState.on = body.on; }
+    if (body.bri) { hueState.bri = body.bri; }
+    if (body.scene) { hueState.on = true; }
+    paintTile(); paintLights();
+    hueReq('PUT', '/' + cfg.hueKey + '/groups/' + cfg.hueRoom + '/action', body, function () { setTimeout(loadHue, 800); },
+      function () { hueState.err = true; paintTile(); paintLights(); });
+  }
+  function loadScenes() {
+    if (scenesFor === cfg.hueRoom) { return; }
+    hueReq('GET', '/' + cfg.hueKey + '/scenes', null, function (d) {
+      var list = [], id, h = '', i;
+      for (id in d) { if (d.hasOwnProperty(id) && d[id].group === cfg.hueRoom && !d[id].recycle) { list.push({ id: id, name: d[id].name }); } }
+      list.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      for (i = 0; i < list.length && i < 6; i++) { h += '<div class="lb sc" data-scene="' + esc(list[i].id) + '">' + esc(list[i].name) + '</div>'; }
+      $('lscenes').innerHTML = h || '<div class="lnone">No scenes saved for this room yet. Make some in the Hue app and they&rsquo;ll appear here.</div>';
+      scenesFor = cfg.hueRoom;
+    });
+  }
+  function openLights() {
+    if (!hueReady()) { openSettings(); return; }
+    lightsOpen = true; lightsIdle = Date.now();
+    $('lroom').innerHTML = esc(cfg.hueRoomName || 'Lights');
+    $('lights').className = 'layer on';
+    paintLights(); loadHue(); loadScenes();
+  }
+  function closeLights() { lightsOpen = false; $('lights').className = 'layer'; }
+  $('hours').onclick = function (e) {
+    var el = e.target;
+    while (el && el !== this) { if (el.id === 'ltile') { openLights(); return; } el = el.parentNode; }
+  };
+  $('lights').onclick = function (e) {
+    var el = e.target, v;
+    while (el && el !== this) {
+      if (el.id === 'lpower') { hueAct({ on: hueState.on !== true }); return; }
+      if (el.id === 'ldone') { closeLights(); return; }
+      v = el.getAttribute ? el.getAttribute('data-lv') : null;
+      if (v !== null && v !== undefined) { hueAct({ on: true, bri: LEVELS[+v][1] }); return; }
+      v = el.getAttribute ? el.getAttribute('data-scene') : null;
+      if (v) { hueAct({ scene: v }); return; }
+      if (el.id === 'lpanel') { lightsIdle = Date.now(); return; }
+      el = el.parentNode;
+    }
+    closeLights();
+  };
+  function listRooms() {
+    hueReq('GET', '/' + cfg.hueKey + '/groups', null, function (d) {
+      if (d && d[0] && d[0].error) { $('hmsg').innerHTML = 'The bridge no longer knows this screen. Tap Connect lights to pair again.'; return; }
+      var id, opts = '', pick = cfg.hueRoom, kid = (cfg.kid || '').toLowerCase(), first = '';
+      for (id in d) {
+        if (!d.hasOwnProperty(id) || (d[id].type !== 'Room' && d[id].type !== 'Zone')) { continue; }
+        if (!first) { first = id; }
+        if (!pick && kid && d[id].name.toLowerCase().indexOf(kid) >= 0) { pick = id; }
+        opts += '<option value="' + esc(id) + '">' + esc(d[id].name) + '</option>';
+      }
+      if (!opts) { $('hmsg').innerHTML = 'Connected, but the bridge has no rooms. Add one in the Hue app.'; return; }
+      $('fHueRoom').innerHTML = opts;
+      $('fHueRoom').value = pick || first;
+      $('hroomrow').style.display = '';
+    }, function () { $('hmsg').innerHTML = 'Can&rsquo;t reach the bridge right now.'; });
+  }
+  function pairHue() {
+    var ip = $('fHueIp').value.replace(/\s+/g, ''), msg = $('hmsg'), tries = 0;
+    if (!ip) { msg.innerHTML = 'Enter the bridge address first.'; return; }
+    clearTimeout(pairTimer);
+    msg.innerHTML = 'Now press the round button on top of the Hue bridge&hellip;';
+    (function attempt() {
+      hueReq('POST', '', { devicetype: 'block_sky#ipad' }, function (d) {
+        var res = d && d[0];
+        if (res && res.success) {
+          cfg.hueIp = ip; cfg.hueKey = res.success.username; persist();
+          msg.innerHTML = 'Connected! Pick the room below, then tap Save.';
+          listRooms(); return;
+        }
+        if (res && res.error && res.error.type === 101 && ++tries < 18) { pairTimer = setTimeout(attempt, 2000); return; }
+        msg.innerHTML = tries >= 18 ? 'The button wasn&rsquo;t pressed in time. Tap Connect lights and try again.' : 'The bridge refused: ' + esc((res && res.error && res.error.description) || 'unknown reply');
+      }, function () { msg.innerHTML = 'Can&rsquo;t reach a Hue bridge at that address. Check it, and that the iPad is on the home Wi-Fi.'; }, ip);
+    })();
+  }
+  $('bHue').onclick = pairHue;
+  if (HUE_OK && !cfg.hueIp) {
+    getJSON('hue-bridge.json', function (d) { if (d && d.ip) { hueGuess = d.ip; } }, function () {
+      getJSON('https://discovery.meethue.com/', function (d) { if (d && d[0] && d[0].internalipaddress) { hueGuess = d[0].internalipaddress; } });
+    });
+  }
+
   // ---------- settings screen ----------
   function openSettings() {
+    $('huebox').style.display = HUE_OK ? '' : 'none';
+    if (HUE_OK) {
+      $('fHueIp').value = cfg.hueIp || hueGuess;
+      $('hmsg').innerHTML = cfg.hueKey ? 'Connected.' : (hueGuess ? 'Found your bridge. Tap Connect lights.' : '');
+      if (cfg.hueKey) { listRooms(); } else { $('hroomrow').style.display = 'none'; }
+    }
     $('fKid').value = cfg.kid; $('fHome').value = cfg.home; $('fDest').value = cfg.dest; $('fName').value = cfg.name; $('fArrive').value = cfg.arrive;
     $('fPrep').value = cfg.prep; $('fDrive').value = cfg.drive; $('fDimFrom').value = cfg.dimFrom; $('fDimTo').value = cfg.dimTo; $('fKey').value = cfg.key;
     $('smsg').innerHTML = ''; $('settings').className = 'layer on';
@@ -624,6 +799,11 @@ svg { display: block; width: 100%; height: 100%; }
     cfg.kid = $('fKid').value.replace(/^\s+|\s+$/g, ''); cfg.name = $('fName').value || 'School'; cfg.arrive = $('fArrive').value || '08:00';
     cfg.prep = Math.max(0, parseInt($('fPrep').value, 10) || 0); cfg.drive = Math.max(1, parseInt($('fDrive').value, 10) || 15);
     cfg.dimFrom = $('fDimFrom').value || '20:00'; cfg.dimTo = $('fDimTo').value || '06:00';
+    var sel = $('fHueRoom');
+    if (HUE_OK && cfg.hueKey && $('hroomrow').style.display !== 'none' && sel.value) {
+      cfg.hueRoom = sel.value; cfg.hueRoomName = sel.options[sel.selectedIndex].text;
+      scenesFor = ''; hueState.on = null; lastHue = 0;
+    }
     msg.innerHTML = 'Looking up addresses&hellip;';
     function done() {
       cfg.home = home; cfg.dest = dest; cfg.key = key; persist();
